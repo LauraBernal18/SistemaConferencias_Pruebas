@@ -18,16 +18,13 @@ def navegador():
     options = webdriver.ChromeOptions()
     options.add_argument("--start-maximized")
 
-    driver = webdriver.Chrome(
-        service=Service(str(RUTA_DRIVER)),
-        options=options
-    )
+    # Selenium Manager selecciona un ChromeDriver compatible.
+    driver = webdriver.Chrome(options=options)
 
     try:
         yield driver
     finally:
         driver.quit()
-
 
 def _save_image(driver, item_name, suffix):
     match = re.search(r'hu(\d{3})', item_name, re.I)
