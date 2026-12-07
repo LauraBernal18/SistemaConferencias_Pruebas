@@ -80,21 +80,13 @@ class EventHook:
         }
         try:
             yield request_meta
+        except (StopUser, StopTest, RescheduleTask, RescheduleTaskImmediately, InterruptTaskSet):
+            raise
         except Exception as e:
             request_meta["exception"] = e
         finally:
             request_meta["response_time"] = (time.perf_counter() - start_perf_counter) * 1000
             self.fire(**request_meta)
-
-
-class DeprecatedEventHook(EventHook):
-    def __init__(self, message):
-        self.message = message
-        super().__init__()
-
-    def add_listener(self, handler):
-        logging.warning(self.message)
-        return super().add_listener(handler)
 
 
 class Events:

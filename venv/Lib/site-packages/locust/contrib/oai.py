@@ -1,5 +1,5 @@
 # Note: this User is experimental and may change without notice.
-# The filename is oai.py so it doesnt clash with the openai package.
+# The filename is oai.py so it doesn't clash with the openai package.
 from locust.user import User
 
 import os
@@ -54,11 +54,12 @@ class OpenAIClient(OpenAI):
     def rename_request(self, name: str) -> Generator[None]:
         """Group requests using the "with" keyword"""
 
+        previous_name = self.request_name
         self.request_name = name
         try:
             yield
         finally:
-            self.request_name = None
+            self.request_name = previous_name
 
 
 class OpenAIUser(User):

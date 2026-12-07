@@ -103,7 +103,14 @@ class HttpSession(requests.Session):
             # remove username and password from the base_url (keeping e.g. the brackets of an IPv6 host)
             netloc = parsed_url.netloc.rpartition("@")[2]
             self.base_url = urlunparse(
-                (parsed_url.scheme, netloc, parsed_url.path, parsed_url.params, parsed_url.query, parsed_url.fragment)
+                (
+                    parsed_url.scheme,
+                    netloc,
+                    parsed_url.path,
+                    parsed_url.params,
+                    parsed_url.query,
+                    parsed_url.fragment,
+                )
             )
             # configure requests to use basic auth (credentials in a URL are percent-encoded)
             self.auth = HTTPBasicAuth(unquote(parsed_url.username), unquote(parsed_url.password))
@@ -111,8 +118,10 @@ class HttpSession(requests.Session):
         self.mount("https://", LocustHttpAdapter(pool_manager=pool_manager))
         self.mount("http://", LocustHttpAdapter(pool_manager=pool_manager))
 
-    def _build_url(self, path) -> str:
+    def _build_url(self, path: str | bytes) -> str:
         """prepend url with hostname unless it's already an absolute URL"""
+        if isinstance(path, bytes):
+            path = path.decode("utf-8")
         if absolute_http_url_regexp.match(path):
             return path
         else:
@@ -122,11 +131,12 @@ class HttpSession(requests.Session):
     def rename_request(self, name: str) -> Generator[None]:
         """Group requests using the "with" keyword"""
 
+        previous_name = self.request_name
         self.request_name = name
         try:
             yield
         finally:
-            self.request_name = None
+            self.request_name = previous_name
 
     def request(  # type: ignore[override]
         self,

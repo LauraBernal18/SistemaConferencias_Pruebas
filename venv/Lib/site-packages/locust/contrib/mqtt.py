@@ -20,10 +20,12 @@ if typing.TYPE_CHECKING:
     from paho.mqtt.subscribeoptions import SubscribeOptions
 
 
-# A SUBACK response for MQTT can only contain 0x00, 0x01, 0x02, or 0x80. 0x80
-# indicates a failure to subscribe.
+# A SUBACK response for MQTT 3.1.1 can only contain 0x00, 0x01, 0x02, or 0x80.
+# 0x80 indicates a failure to subscribe. In MQTT 5, any reason code of 0x80 or
+# greater indicates a failure.
 #
 # http://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html#_Figure_3.26_-
+# https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901031
 SUBACK_FAILURE = 0x80
 REQUEST_TYPE = "MQTT"
 
@@ -189,7 +191,7 @@ class MqttClient(mqtt.Client):
                 },
             )
         else:
-            if SUBACK_FAILURE in granted_qos:
+            if any(code >= SUBACK_FAILURE for code in granted_qos):
                 self.environment.events.request.fire(
                     request_type=REQUEST_TYPE,
                     name=self._generate_event_name("subscribe", qos, topic),
@@ -235,7 +237,7 @@ class MqttClient(mqtt.Client):
         self,
         client: mqtt.Client,
         userdata: typing.Any,
-        rc: int | ReasonCode,
+        rc: int | ReasonCode | None,
     ):
         if rc != 0:
             self.environment.events.request.fire(
@@ -273,8 +275,7 @@ class MqttClient(mqtt.Client):
         self,
         client: mqtt.Client,
         userdata: typing.Any,
-        disconnect_flags: mqtt.DisconnectFlags,
-        reasoncode: ReasonCode,
+        reasoncode: ReasonCode | int | None,
         properties: Properties | None,
     ) -> None:
         return self._on_disconnect_cb(client, userdata, reasoncode)
@@ -404,7 +405,7 @@ class MqttClient(mqtt.Client):
             # Clear sockpairR - only ever a single byte written.
             with suppress(BlockingIOError):
                 # Read many bytes at once - this allows up to 10000 calls to
-                # publish() inbetween calls to loop().
+                # publish() in between calls to loop().
                 self._sockpairR.recv(10000)
 
         if self._sock in socklist[1]:
@@ -491,24 +492,23 @@ class MqttClient(mqtt.Client):
                     "start_time": start_time,
                 },
             )
+        elif mid is None:
+            # QoS 0 subscriptions do not have a mid, so we'll just fire a success event immediately
+            self.environment.events.request.fire(
+                request_type=REQUEST_TYPE,
+                name=self._generate_event_name("subscribe", qos, subscribe_topic),
+                response_time=(time.time() - start_time) * 1000,
+                response_length=0,
+                exception=None,
+                context={
+                    "client_id": self.client_id,
+                    "qos": qos,
+                    "topic": subscribe_topic,
+                    "start_time": start_time,
+                },
+            )
         else:
-            if mid is None:
-                # QoS 0 subscriptions do not have a mid, so we'll just fire a success event immediately
-                self.environment.events.request.fire(
-                    request_type=REQUEST_TYPE,
-                    name=self._generate_event_name("subscribe", qos, subscribe_topic),
-                    response_time=(time.time() - start_time) * 1000,
-                    response_length=0,
-                    exception=None,
-                    context={
-                        "client_id": self.client_id,
-                        "qos": qos,
-                        "topic": subscribe_topic,
-                        "start_time": start_time,
-                    },
-                )
-            else:
-                self._subscribe_requests[mid] = (qos, subscribe_topic, start_time)
+            self._subscribe_requests[mid] = (qos, subscribe_topic, start_time)
 
         return result, mid
 

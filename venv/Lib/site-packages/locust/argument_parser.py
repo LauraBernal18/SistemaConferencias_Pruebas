@@ -174,14 +174,13 @@ def _parse_locustfile_path(path: str) -> list[str]:
         if not parsed_paths:
             sys.stderr.write(f"Could not find any locustfiles in directory '{path}'")
             sys.exit(1)
+    # If file exists add the abspath
+    elif os.path.exists(path) and path.endswith(".py"):
+        parsed_paths.append(os.path.abspath(path))
     else:
-        # If file exists add the abspath
-        if os.path.exists(path) and path.endswith(".py"):
-            parsed_paths.append(os.path.abspath(path))
-        else:
-            note_about_file_endings = "Ensure your locustfile ends with '.py' or is a directory with locustfiles. "
-            sys.stderr.write(f"Could not find '{path}'. {note_about_file_endings}See --help for available options.\n")
-            sys.exit(1)
+        note_about_file_endings = "Ensure your locustfile ends with '.py' or is a directory with locustfiles. "
+        sys.stderr.write(f"Could not find '{path}'. {note_about_file_endings}See --help for available options.\n")
+        sys.exit(1)
 
     return parsed_paths
 
@@ -199,15 +198,15 @@ def download_locustfile_from_url(url: str) -> str:
     else:
         try:
             # Check if response is valid python code
-            ast.parse(response.text)
+            ast.parse(response.content)
         except SyntaxError:
             sys.stderr.write(
                 f"Failed to get locustfile from: {url}. Response was not valid python code: '{response.text[:100]}'"
             )
             sys.exit(1)
 
-    with open(os.path.join(tempfile.gettempdir(), urlparse(url).path.split("/")[-1]), "w") as locustfile:
-        locustfile.write(response.text)
+    with open(os.path.join(tempfile.gettempdir(), urlparse(url).path.split("/")[-1]), "wb") as locustfile:
+        locustfile.write(response.content)
 
     atexit.register(exit_handler, locustfile.name)
     return locustfile.name
@@ -579,14 +578,14 @@ def setup_parser_arguments(parser):
         help=configargparse.SUPPRESS,
         env_var="LOCUST_WEB_AUTH",
         action=raise_argument_type_error(
-            "The --web-auth parameters has been replaced with --web-login. See https://docs.locust.io/en/stable/extending-locust.html#authentication for details"
+            "The --web-auth parameters has been replaced with --web-login. See https://docs.locust.io/en/stable/extending-locust.html#adding-authentication-to-the-web-ui for details"
         ),
     )
     web_ui_group.add_argument(
         "--web-login",
         default=False,
         action="store_true",
-        help="Protects the web interface with a login page. See https://docs.locust.io/en/stable/extending-locust.html#authentication",
+        help="Protects the web interface with a login page. See https://docs.locust.io/en/stable/extending-locust.html#adding-authentication-to-the-web-ui",
         env_var="LOCUST_WEB_LOGIN",
     )
     web_ui_group.add_argument(

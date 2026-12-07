@@ -1,7 +1,14 @@
 from __future__ import annotations
 
 from locust.clients import HttpSession, RestResponseContextManager
-from locust.exception import CatchResponseError, StopTest, StopUser
+from locust.exception import (
+    CatchResponseError,
+    InterruptTaskSet,
+    RescheduleTask,
+    RescheduleTaskImmediately,
+    StopTest,
+    StopUser,
+)
 from locust.user.task import (
     LOCUST_STATE_RUNNING,
     LOCUST_STATE_STOPPING,
@@ -298,14 +305,18 @@ class RestMixin(Generic[RestResponseT]):
                 yield resp
             except AssertionError as e:
                 if e.args:
-                    if e.args[0].endswith(","):
+                    # the message can be any object, e.g. `assert ..., response.js`
+                    message = str(e.args[0])
+                    if message.endswith(","):
                         short_resp = resp.text[:200] if resp.text else resp.text
-                        resp.failure(f"{e.args[0][:-1]}, response was {short_resp}")
+                        resp.failure(f"{message[:-1]}, response was {short_resp}")
                     else:
-                        resp.failure(e.args[0])
+                        resp.failure(message)
                 else:
                     resp.failure("Assertion failed")
 
+            except (StopUser, StopTest, RescheduleTask, RescheduleTaskImmediately, InterruptTaskSet):
+                raise
             except Exception as e:
                 error_lines = []
                 for l in traceback.format_exc().split("\n"):
