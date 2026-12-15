@@ -22,8 +22,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import Any
 
 from selenium.webdriver.common._bidi.domain import Domain
 from selenium.webdriver.common._bidi.serialization import Record, meta, register
@@ -65,5 +67,18 @@ class Speculation(Domain):
         "prefetch_status_updated": "speculation.prefetchStatusUpdated",
     }
     EVENT_TYPES = {
-        "speculation.prefetchStatusUpdated": "speculation.PrefetchStatusUpdatedParameters",
+        "speculation.prefetchStatusUpdated": PrefetchStatusUpdatedParameters,
     }
+
+    def add_prefetch_status_updated_listener(
+        self,
+        listener: Callable[[PrefetchStatusUpdatedParameters], Any],
+    ) -> str:
+        """Invoke ``listener`` with each speculation.prefetchStatusUpdated payload (internal, unsupported).
+
+        The listener gets a ``PrefetchStatusUpdatedParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+        """
+        return self._add_listener("speculation.prefetchStatusUpdated", listener)

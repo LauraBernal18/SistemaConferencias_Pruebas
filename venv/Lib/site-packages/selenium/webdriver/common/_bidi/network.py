@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Any, TypeAlias
@@ -144,7 +145,7 @@ class BaseParameters(Record):
         default=UNSET,
         metadata=meta("userContext", nullable=True, primitive="str"),
     )
-    intercepts: list[str] | UnsetType = field(
+    intercepts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("intercepts", is_list=True, primitive="str"),
     )
@@ -195,7 +196,7 @@ class Cookie(Record):
         default=UNSET,
         metadata=meta("expiry", primitive="int", min=0, max=9007199254740991),
     )
-    extensions: dict[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
+    extensions: Mapping[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
 
 
 @register("network.CookieHeader")
@@ -277,8 +278,8 @@ class RequestData(Record):
     request: str = field(metadata=meta("request", required=True, primitive="str"))
     url: str = field(metadata=meta("url", required=True, primitive="str"))
     method: str = field(metadata=meta("method", required=True, primitive="str"))
-    headers: list[Header] = field(metadata=meta("headers", required=True, ref="network.Header", is_list=True))
-    cookies: list[Cookie] = field(metadata=meta("cookies", required=True, ref="network.Cookie", is_list=True))
+    headers: Sequence[Header] = field(metadata=meta("headers", required=True, ref="network.Header", is_list=True))
+    cookies: Sequence[Cookie] = field(metadata=meta("cookies", required=True, ref="network.Cookie", is_list=True))
     headers_size: int = field(
         metadata=meta("headersSize", required=True, primitive="int", min=0, max=9007199254740991),
     )
@@ -301,37 +302,6 @@ class ResponseContent(Record):
     """
 
     size: int = field(metadata=meta("size", required=True, primitive="int", min=0, max=9007199254740991))
-
-
-@register("network.ResponseData")
-@dataclass(frozen=True)
-class ResponseData(Record):
-    """network.ResponseData.
-
-    See https://w3c.github.io/webdriver-bidi/#type-network-ResponseData
-    """
-
-    url: str = field(metadata=meta("url", required=True, primitive="str"))
-    protocol: str = field(metadata=meta("protocol", required=True, primitive="str"))
-    status: int = field(metadata=meta("status", required=True, primitive="int", min=0, max=9007199254740991))
-    status_text: str = field(metadata=meta("statusText", required=True, primitive="str"))
-    from_cache: bool = field(metadata=meta("fromCache", required=True, primitive="bool"))
-    headers: list[Header] = field(metadata=meta("headers", required=True, ref="network.Header", is_list=True))
-    mime_type: str = field(metadata=meta("mimeType", required=True, primitive="str"))
-    bytes_received: int = field(
-        metadata=meta("bytesReceived", required=True, primitive="int", min=0, max=9007199254740991),
-    )
-    headers_size: int | None = field(
-        metadata=meta("headersSize", required=True, nullable=True, primitive="int", min=0, max=9007199254740991),
-    )
-    body_size: int | None = field(
-        metadata=meta("bodySize", required=True, nullable=True, primitive="int", min=0, max=9007199254740991),
-    )
-    content: ResponseContent = field(metadata=meta("content", required=True, ref="network.ResponseContent"))
-    auth_challenges: list[AuthChallenge] | UnsetType = field(
-        default=UNSET,
-        metadata=meta("authChallenges", ref="network.AuthChallenge", is_list=True),
-    )
 
 
 @register("network.SetCookieHeader")
@@ -392,7 +362,7 @@ class AddDataCollectorParameters(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-networkadddatacollectorparameters
     """
 
-    data_types: list[DataType] = field(
+    data_types: Sequence[DataType] = field(
         metadata=meta("dataTypes", required=True, is_list=True, enum="network.DataType"),
     )
     max_encoded_data_size: int = field(
@@ -402,8 +372,11 @@ class AddDataCollectorParameters(Record):
         default=UNSET,
         metadata=meta("collectorType", enum="network.CollectorType"),
     )
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -428,11 +401,14 @@ class AddInterceptParameters(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-networkaddinterceptparameters
     """
 
-    phases: list[InterceptPhase] = field(
+    phases: Sequence[InterceptPhase] = field(
         metadata=meta("phases", required=True, is_list=True, enum="network.InterceptPhase"),
     )
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    url_patterns: list[UrlPatternValue] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    url_patterns: Sequence[UrlPatternValue] | UnsetType = field(
         default=UNSET,
         metadata=meta("urlPatterns", ref="network.UrlPattern", is_list=True),
     )
@@ -459,11 +435,11 @@ class ContinueRequestParameters(Record):
 
     request: str = field(metadata=meta("request", required=True, primitive="str"))
     body: BytesValueValue | UnsetType = field(default=UNSET, metadata=meta("body", ref="network.BytesValue"))
-    cookies: list[CookieHeader] | UnsetType = field(
+    cookies: Sequence[CookieHeader] | UnsetType = field(
         default=UNSET,
         metadata=meta("cookies", ref="network.CookieHeader", is_list=True),
     )
-    headers: list[Header] | UnsetType = field(
+    headers: Sequence[Header] | UnsetType = field(
         default=UNSET,
         metadata=meta("headers", ref="network.Header", is_list=True),
     )
@@ -480,7 +456,7 @@ class ContinueResponseParameters(Record):
     """
 
     request: str = field(metadata=meta("request", required=True, primitive="str"))
-    cookies: list[SetCookieHeader] | UnsetType = field(
+    cookies: Sequence[SetCookieHeader] | UnsetType = field(
         default=UNSET,
         metadata=meta("cookies", ref="network.SetCookieHeader", is_list=True),
     )
@@ -488,7 +464,7 @@ class ContinueResponseParameters(Record):
         default=UNSET,
         metadata=meta("credentials", ref="network.AuthCredentials"),
     )
-    headers: list[Header] | UnsetType = field(
+    headers: Sequence[Header] | UnsetType = field(
         default=UNSET,
         metadata=meta("headers", ref="network.Header", is_list=True),
     )
@@ -558,11 +534,11 @@ class ProvideResponseParameters(Record):
 
     request: str = field(metadata=meta("request", required=True, primitive="str"))
     body: BytesValueValue | UnsetType = field(default=UNSET, metadata=meta("body", ref="network.BytesValue"))
-    cookies: list[SetCookieHeader] | UnsetType = field(
+    cookies: Sequence[SetCookieHeader] | UnsetType = field(
         default=UNSET,
         metadata=meta("cookies", ref="network.SetCookieHeader", is_list=True),
     )
-    headers: list[Header] | UnsetType = field(
+    headers: Sequence[Header] | UnsetType = field(
         default=UNSET,
         metadata=meta("headers", ref="network.Header", is_list=True),
     )
@@ -606,7 +582,10 @@ class SetCacheBehaviorParameters(Record):
     cache_behavior: SetCacheBehaviorParametersCacheBehavior = field(
         metadata=meta("cacheBehavior", required=True, enum="network.SetCacheBehaviorParametersCacheBehavior"),
     )
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
 
 
 @register("network.SetExtraHeadersParameters")
@@ -617,9 +596,12 @@ class SetExtraHeadersParameters(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-networksetextraheadersparameters
     """
 
-    headers: list[Header] = field(metadata=meta("headers", required=True, ref="network.Header", is_list=True))
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    headers: Sequence[Header] = field(metadata=meta("headers", required=True, ref="network.Header", is_list=True))
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -646,7 +628,7 @@ class AuthRequiredParameters(Record):
         default=UNSET,
         metadata=meta("userContext", nullable=True, primitive="str"),
     )
-    intercepts: list[str] | UnsetType = field(
+    intercepts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("intercepts", is_list=True, primitive="str"),
     )
@@ -672,7 +654,7 @@ class BeforeRequestSentParameters(Record):
         default=UNSET,
         metadata=meta("userContext", nullable=True, primitive="str"),
     )
-    intercepts: list[str] | UnsetType = field(
+    intercepts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("intercepts", is_list=True, primitive="str"),
     )
@@ -700,7 +682,7 @@ class FetchErrorParameters(Record):
         default=UNSET,
         metadata=meta("userContext", nullable=True, primitive="str"),
     )
-    intercepts: list[str] | UnsetType = field(
+    intercepts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("intercepts", is_list=True, primitive="str"),
     )
@@ -727,7 +709,7 @@ class ResponseCompletedParameters(Record):
         default=UNSET,
         metadata=meta("userContext", nullable=True, primitive="str"),
     )
-    intercepts: list[str] | UnsetType = field(
+    intercepts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("intercepts", is_list=True, primitive="str"),
     )
@@ -754,9 +736,40 @@ class ResponseStartedParameters(Record):
         default=UNSET,
         metadata=meta("userContext", nullable=True, primitive="str"),
     )
-    intercepts: list[str] | UnsetType = field(
+    intercepts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("intercepts", is_list=True, primitive="str"),
+    )
+
+
+@register("network.ResponseData")
+@dataclass(frozen=True)
+class ResponseData(Record):
+    """network.ResponseData.
+
+    See https://w3c.github.io/webdriver-bidi/#type-network-ResponseData
+    """
+
+    url: str = field(metadata=meta("url", required=True, primitive="str"))
+    protocol: str = field(metadata=meta("protocol", required=True, primitive="str"))
+    status: int = field(metadata=meta("status", required=True, primitive="int", min=-1, max=9007199254740991))
+    status_text: str = field(metadata=meta("statusText", required=True, primitive="str"))
+    from_cache: bool = field(metadata=meta("fromCache", required=True, primitive="bool"))
+    headers: Sequence[Header] = field(metadata=meta("headers", required=True, ref="network.Header", is_list=True))
+    mime_type: str = field(metadata=meta("mimeType", required=True, primitive="str"))
+    bytes_received: int = field(
+        metadata=meta("bytesReceived", required=True, primitive="int", min=0, max=9007199254740991),
+    )
+    headers_size: int | None = field(
+        metadata=meta("headersSize", required=True, nullable=True, primitive="int", min=0, max=9007199254740991),
+    )
+    body_size: int | None = field(
+        metadata=meta("bodySize", required=True, nullable=True, primitive="int", min=0, max=9007199254740991),
+    )
+    content: ResponseContent = field(metadata=meta("content", required=True, ref="network.ResponseContent"))
+    auth_challenges: Sequence[AuthChallenge] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("authChallenges", ref="network.AuthChallenge", is_list=True),
     )
 
 
@@ -855,20 +868,20 @@ class Network(Domain):
         "response_started": "network.responseStarted",
     }
     EVENT_TYPES = {
-        "network.authRequired": "network.AuthRequiredParameters",
-        "network.beforeRequestSent": "network.BeforeRequestSentParameters",
-        "network.fetchError": "network.FetchErrorParameters",
-        "network.responseCompleted": "network.ResponseCompletedParameters",
-        "network.responseStarted": "network.ResponseStartedParameters",
+        "network.authRequired": AuthRequiredParameters,
+        "network.beforeRequestSent": BeforeRequestSentParameters,
+        "network.fetchError": FetchErrorParameters,
+        "network.responseCompleted": ResponseCompletedParameters,
+        "network.responseStarted": ResponseStartedParameters,
     }
 
     def add_data_collector(
         self,
-        data_types: list[DataType],
+        data_types: Sequence[DataType],
         max_encoded_data_size: int,
         collector_type: CollectorType | UnsetType = UNSET,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> AddDataCollectorResult:
         """Execute network.addDataCollector (internal, unsupported).
 
@@ -885,9 +898,9 @@ class Network(Domain):
 
     def add_intercept(
         self,
-        phases: list[InterceptPhase],
-        contexts: list[str] | UnsetType = UNSET,
-        url_patterns: list[UrlPatternValue] | UnsetType = UNSET,
+        phases: Sequence[InterceptPhase],
+        contexts: Sequence[str] | UnsetType = UNSET,
+        url_patterns: Sequence[UrlPatternValue] | UnsetType = UNSET,
     ) -> AddInterceptResult:
         """Execute network.addIntercept (internal, unsupported).
 
@@ -900,8 +913,8 @@ class Network(Domain):
         self,
         request: str,
         body: BytesValueValue | UnsetType = UNSET,
-        cookies: list[CookieHeader] | UnsetType = UNSET,
-        headers: list[Header] | UnsetType = UNSET,
+        cookies: Sequence[CookieHeader] | UnsetType = UNSET,
+        headers: Sequence[Header] | UnsetType = UNSET,
         method: str | UnsetType = UNSET,
         url: str | UnsetType = UNSET,
     ) -> Any:
@@ -922,9 +935,9 @@ class Network(Domain):
     def continue_response(
         self,
         request: str,
-        cookies: list[SetCookieHeader] | UnsetType = UNSET,
+        cookies: Sequence[SetCookieHeader] | UnsetType = UNSET,
         credentials: AuthCredentials | UnsetType = UNSET,
-        headers: list[Header] | UnsetType = UNSET,
+        headers: Sequence[Header] | UnsetType = UNSET,
         reason_phrase: str | UnsetType = UNSET,
         status_code: int | UnsetType = UNSET,
     ) -> Any:
@@ -989,8 +1002,8 @@ class Network(Domain):
         self,
         request: str,
         body: BytesValueValue | UnsetType = UNSET,
-        cookies: list[SetCookieHeader] | UnsetType = UNSET,
-        headers: list[Header] | UnsetType = UNSET,
+        cookies: Sequence[SetCookieHeader] | UnsetType = UNSET,
+        headers: Sequence[Header] | UnsetType = UNSET,
         reason_phrase: str | UnsetType = UNSET,
         status_code: int | UnsetType = UNSET,
     ) -> Any:
@@ -1027,7 +1040,7 @@ class Network(Domain):
     def set_cache_behavior(
         self,
         cache_behavior: SetCacheBehaviorParametersCacheBehavior,
-        contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute network.setCacheBehavior (internal, unsupported).
 
@@ -1038,9 +1051,9 @@ class Network(Domain):
 
     def set_extra_headers(
         self,
-        headers: list[Header],
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        headers: Sequence[Header],
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute network.setExtraHeaders (internal, unsupported).
 
@@ -1048,3 +1061,61 @@ class Network(Domain):
         """
         params = SetExtraHeadersParameters(headers=headers, contexts=contexts, user_contexts=user_contexts)
         return self._execute("network.setExtraHeaders", params=params, result=None)
+
+    def add_auth_required_listener(self, listener: Callable[[AuthRequiredParameters], Any]) -> str:
+        """Invoke ``listener`` with each network.authRequired payload (internal, unsupported).
+
+        The listener gets a ``AuthRequiredParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-network-authRequired
+        """
+        return self._add_listener("network.authRequired", listener)
+
+    def add_before_request_sent_listener(self, listener: Callable[[BeforeRequestSentParameters], Any]) -> str:
+        """Invoke ``listener`` with each network.beforeRequestSent payload (internal, unsupported).
+
+        The listener gets a ``BeforeRequestSentParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+        """
+        return self._add_listener("network.beforeRequestSent", listener)
+
+    def add_fetch_error_listener(self, listener: Callable[[FetchErrorParameters], Any]) -> str:
+        """Invoke ``listener`` with each network.fetchError payload (internal, unsupported).
+
+        The listener gets a ``FetchErrorParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-network-fetchError
+        """
+        return self._add_listener("network.fetchError", listener)
+
+    def add_response_completed_listener(self, listener: Callable[[ResponseCompletedParameters], Any]) -> str:
+        """Invoke ``listener`` with each network.responseCompleted payload (internal, unsupported).
+
+        The listener gets a ``ResponseCompletedParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-network-responseCompleted
+        """
+        return self._add_listener("network.responseCompleted", listener)
+
+    def add_response_started_listener(self, listener: Callable[[ResponseStartedParameters], Any]) -> str:
+        """Invoke ``listener`` with each network.responseStarted payload (internal, unsupported).
+
+        The listener gets a ``ResponseStartedParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-network-responseStarted
+        """
+        return self._add_listener("network.responseStarted", listener)

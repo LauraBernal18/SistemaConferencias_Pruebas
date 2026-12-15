@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Any, TypeAlias
@@ -96,7 +97,7 @@ class BaseInfo(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-browsingcontextbaseinfo
     """
 
-    children: list[Info] | None = field(
+    children: Sequence[Info] | None = field(
         metadata=meta("children", required=True, nullable=True, ref="browsingContext.Info", is_list=True),
     )
     client_window: str = field(metadata=meta("clientWindow", required=True, primitive="str"))
@@ -117,7 +118,7 @@ class Info(Record):
     See https://w3c.github.io/webdriver-bidi/#type-browsingContext-Info
     """
 
-    children: list[Info] | None = field(
+    children: Sequence[Info] | None = field(
         metadata=meta("children", required=True, nullable=True, ref="browsingContext.Info", is_list=True),
     )
     client_window: str = field(metadata=meta("clientWindow", required=True, primitive="str"))
@@ -407,7 +408,9 @@ class GetTreeResult(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-browsingcontextgettreeresult
     """
 
-    contexts: list[Info] = field(metadata=meta("contexts", required=True, ref="browsingContext.Info", is_list=True))
+    contexts: Sequence[Info] = field(
+        metadata=meta("contexts", required=True, ref="browsingContext.Info", is_list=True),
+    )
 
 
 @register("browsingContext.HandleUserPromptParameters")
@@ -441,7 +444,7 @@ class LocateNodesParameters(Record):
         default=UNSET,
         metadata=meta("serializationOptions", ref="script.SerializationOptions"),
     )
-    start_nodes: list[SharedReference] | UnsetType = field(
+    start_nodes: Sequence[SharedReference] | UnsetType = field(
         default=UNSET,
         metadata=meta("startNodes", ref="script.SharedReference", is_list=True),
     )
@@ -455,7 +458,7 @@ class LocateNodesResult(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-browsingcontextlocatenodesresult
     """
 
-    nodes: list[NodeRemoteValue] = field(
+    nodes: Sequence[NodeRemoteValue] = field(
         metadata=meta("nodes", required=True, ref="script.NodeRemoteValue", is_list=True),
     )
 
@@ -510,7 +513,7 @@ class PrintParameters(Record):
         default=UNSET,
         metadata=meta("page", ref="browsingContext.PrintPageParameters"),
     )
-    page_ranges: list[Any] | UnsetType = field(default=UNSET, metadata=meta("pageRanges", is_list=True))
+    page_ranges: Sequence[Any] | UnsetType = field(default=UNSET, metadata=meta("pageRanges", is_list=True))
     scale: float | UnsetType = field(default=UNSET, metadata=meta("scale", primitive="float", min=0.1, max=2))
     shrink_to_fit: bool | UnsetType = field(default=UNSET, metadata=meta("shrinkToFit", primitive="bool"))
 
@@ -577,8 +580,11 @@ class SetBypassCSPParameters(Record):
     """
 
     bypass: bool | None = field(metadata=meta("bypass", required=True, nullable=True, fixed=True))
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -601,7 +607,7 @@ class SetViewportParameters(Record):
         default=UNSET,
         metadata=meta("devicePixelRatio", nullable=True, primitive="float", min=0, exclusive_min=True),
     )
-    user_contexts: list[str] | UnsetType = field(
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -780,7 +786,7 @@ class ContextCreatedParameters(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-browsingcontextcontextcreatedparameters
     """
 
-    children: list[Info] | None = field(
+    children: Sequence[Info] | None = field(
         metadata=meta("children", required=True, nullable=True, ref="browsingContext.Info", is_list=True),
     )
     client_window: str = field(metadata=meta("clientWindow", required=True, primitive="str"))
@@ -919,20 +925,20 @@ class BrowsingContext(Domain):
         "user_prompt_opened": "browsingContext.userPromptOpened",
     }
     EVENT_TYPES = {
-        "browsingContext.contextCreated": "browsingContext.ContextCreatedParameters",
-        "browsingContext.contextDestroyed": "browsingContext.Info",
-        "browsingContext.domContentLoaded": "browsingContext.NavigationInfo",
-        "browsingContext.downloadEnd": "browsingContext.DownloadEndParams",
-        "browsingContext.downloadWillBegin": "browsingContext.DownloadWillBeginParams",
-        "browsingContext.fragmentNavigated": "browsingContext.NavigationInfo",
-        "browsingContext.historyUpdated": "browsingContext.HistoryUpdatedParameters",
-        "browsingContext.load": "browsingContext.NavigationInfo",
-        "browsingContext.navigationAborted": "browsingContext.NavigationInfo",
-        "browsingContext.navigationCommitted": "browsingContext.NavigationInfo",
-        "browsingContext.navigationFailed": "browsingContext.NavigationInfo",
-        "browsingContext.navigationStarted": "browsingContext.NavigationInfo",
-        "browsingContext.userPromptClosed": "browsingContext.UserPromptClosedParameters",
-        "browsingContext.userPromptOpened": "browsingContext.UserPromptOpenedParameters",
+        "browsingContext.contextCreated": ContextCreatedParameters,
+        "browsingContext.contextDestroyed": Info,
+        "browsingContext.domContentLoaded": NavigationInfo,
+        "browsingContext.downloadEnd": DownloadEndParams,
+        "browsingContext.downloadWillBegin": DownloadWillBeginParams,
+        "browsingContext.fragmentNavigated": NavigationInfo,
+        "browsingContext.historyUpdated": HistoryUpdatedParameters,
+        "browsingContext.load": NavigationInfo,
+        "browsingContext.navigationAborted": NavigationInfo,
+        "browsingContext.navigationCommitted": NavigationInfo,
+        "browsingContext.navigationFailed": NavigationInfo,
+        "browsingContext.navigationStarted": NavigationInfo,
+        "browsingContext.userPromptClosed": UserPromptClosedParameters,
+        "browsingContext.userPromptOpened": UserPromptOpenedParameters,
     }
 
     def activate(self, context: str) -> Any:
@@ -1023,7 +1029,7 @@ class BrowsingContext(Domain):
         locator: LocatorValue,
         max_node_count: int | UnsetType = UNSET,
         serialization_options: SerializationOptions | UnsetType = UNSET,
-        start_nodes: list[SharedReference] | UnsetType = UNSET,
+        start_nodes: Sequence[SharedReference] | UnsetType = UNSET,
     ) -> LocateNodesResult:
         """Execute browsingContext.locateNodes (internal, unsupported).
 
@@ -1053,7 +1059,7 @@ class BrowsingContext(Domain):
         margin: PrintMarginParameters | UnsetType = UNSET,
         orientation: PrintParametersOrientation | UnsetType = UNSET,
         page: PrintPageParameters | UnsetType = UNSET,
-        page_ranges: list[Any] | UnsetType = UNSET,
+        page_ranges: Sequence[Any] | UnsetType = UNSET,
         scale: float | UnsetType = UNSET,
         shrink_to_fit: bool | UnsetType = UNSET,
     ) -> PrintResult:
@@ -1089,8 +1095,8 @@ class BrowsingContext(Domain):
     def set_bypass_csp(
         self,
         bypass: bool | None,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute browsingContext.setBypassCSP (internal, unsupported).
 
@@ -1104,7 +1110,7 @@ class BrowsingContext(Domain):
         context: str | UnsetType = UNSET,
         viewport: Viewport | None | UnsetType = UNSET,
         device_pixel_ratio: float | None | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute browsingContext.setViewport (internal, unsupported).
 
@@ -1154,3 +1160,171 @@ class BrowsingContext(Domain):
         """
         params = TraverseHistoryParameters(context=context, delta=delta)
         return self._execute("browsingContext.traverseHistory", params=params, result=None)
+
+    def add_context_created_listener(self, listener: Callable[[ContextCreatedParameters], Any]) -> str:
+        """Invoke ``listener`` with each browsingContext.contextCreated payload (internal, unsupported).
+
+        The listener gets a ``ContextCreatedParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-browsingContext-contextCreated
+        """
+        return self._add_listener("browsingContext.contextCreated", listener)
+
+    def add_context_destroyed_listener(self, listener: Callable[[Info], Any]) -> str:
+        """Invoke ``listener`` with each browsingContext.contextDestroyed payload (internal, unsupported).
+
+        The listener gets a ``Info``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-browsingContext-contextDestroyed
+        """
+        return self._add_listener("browsingContext.contextDestroyed", listener)
+
+    def add_dom_content_loaded_listener(self, listener: Callable[[NavigationInfo], Any]) -> str:
+        """Invoke ``listener`` with each browsingContext.domContentLoaded payload (internal, unsupported).
+
+        The listener gets a ``NavigationInfo``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-browsingContext-domContentLoaded
+        """
+        return self._add_listener("browsingContext.domContentLoaded", listener)
+
+    def add_download_end_listener(self, listener: Callable[[DownloadEndParams], Any]) -> str:
+        """Invoke ``listener`` with each browsingContext.downloadEnd payload (internal, unsupported).
+
+        The listener gets a ``DownloadEndParams``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-browsingContext-downloadEnd
+        """
+        return self._add_listener("browsingContext.downloadEnd", listener)
+
+    def add_download_will_begin_listener(self, listener: Callable[[DownloadWillBeginParams], Any]) -> str:
+        """Invoke ``listener`` with each browsingContext.downloadWillBegin payload (internal, unsupported).
+
+        The listener gets a ``DownloadWillBeginParams``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-browsingContext-downloadWillBegin
+        """
+        return self._add_listener("browsingContext.downloadWillBegin", listener)
+
+    def add_fragment_navigated_listener(self, listener: Callable[[NavigationInfo], Any]) -> str:
+        """Invoke ``listener`` with each browsingContext.fragmentNavigated payload (internal, unsupported).
+
+        The listener gets a ``NavigationInfo``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-browsingContext-fragmentNavigated
+        """
+        return self._add_listener("browsingContext.fragmentNavigated", listener)
+
+    def add_history_updated_listener(self, listener: Callable[[HistoryUpdatedParameters], Any]) -> str:
+        """Invoke ``listener`` with each browsingContext.historyUpdated payload (internal, unsupported).
+
+        The listener gets a ``HistoryUpdatedParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-browsingContext-historyUpdated
+        """
+        return self._add_listener("browsingContext.historyUpdated", listener)
+
+    def add_load_listener(self, listener: Callable[[NavigationInfo], Any]) -> str:
+        """Invoke ``listener`` with each browsingContext.load payload (internal, unsupported).
+
+        The listener gets a ``NavigationInfo``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-browsingContext-load
+        """
+        return self._add_listener("browsingContext.load", listener)
+
+    def add_navigation_aborted_listener(self, listener: Callable[[NavigationInfo], Any]) -> str:
+        """Invoke ``listener`` with each browsingContext.navigationAborted payload (internal, unsupported).
+
+        The listener gets a ``NavigationInfo``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-browsingContext-navigationAborted
+        """
+        return self._add_listener("browsingContext.navigationAborted", listener)
+
+    def add_navigation_committed_listener(self, listener: Callable[[NavigationInfo], Any]) -> str:
+        """Invoke ``listener`` with each browsingContext.navigationCommitted payload (internal, unsupported).
+
+        The listener gets a ``NavigationInfo``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-browsingContext-navigationCommitted
+        """
+        return self._add_listener("browsingContext.navigationCommitted", listener)
+
+    def add_navigation_failed_listener(self, listener: Callable[[NavigationInfo], Any]) -> str:
+        """Invoke ``listener`` with each browsingContext.navigationFailed payload (internal, unsupported).
+
+        The listener gets a ``NavigationInfo``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-browsingContext-navigationFailed
+        """
+        return self._add_listener("browsingContext.navigationFailed", listener)
+
+    def add_navigation_started_listener(self, listener: Callable[[NavigationInfo], Any]) -> str:
+        """Invoke ``listener`` with each browsingContext.navigationStarted payload (internal, unsupported).
+
+        The listener gets a ``NavigationInfo``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-browsingContext-navigationStarted
+        """
+        return self._add_listener("browsingContext.navigationStarted", listener)
+
+    def add_user_prompt_closed_listener(self, listener: Callable[[UserPromptClosedParameters], Any]) -> str:
+        """Invoke ``listener`` with each browsingContext.userPromptClosed payload (internal, unsupported).
+
+        The listener gets a ``UserPromptClosedParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-browsingContext-userPromptClosed
+        """
+        return self._add_listener("browsingContext.userPromptClosed", listener)
+
+    def add_user_prompt_opened_listener(self, listener: Callable[[UserPromptOpenedParameters], Any]) -> str:
+        """Invoke ``listener`` with each browsingContext.userPromptOpened payload (internal, unsupported).
+
+        The listener gets a ``UserPromptOpenedParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-browsingContext-userPromptOpened
+        """
+        return self._add_listener("browsingContext.userPromptOpened", listener)

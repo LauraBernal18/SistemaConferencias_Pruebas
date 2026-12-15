@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -37,11 +38,11 @@ class ClientHintsMetadata(Record):
     See https://wicg.github.io/ua-client-hints/#cddl-type-useragentclienthintsclienthintsmetadata
     """
 
-    brands: list[BrandVersion] | UnsetType = field(
+    brands: Sequence[BrandVersion] | UnsetType = field(
         default=UNSET,
         metadata=meta("brands", ref="userAgentClientHints.BrandVersion", is_list=True),
     )
-    full_version_list: list[BrandVersion] | UnsetType = field(
+    full_version_list: Sequence[BrandVersion] | UnsetType = field(
         default=UNSET,
         metadata=meta("fullVersionList", ref="userAgentClientHints.BrandVersion", is_list=True),
     )
@@ -52,7 +53,7 @@ class ClientHintsMetadata(Record):
     mobile: bool | UnsetType = field(default=UNSET, metadata=meta("mobile", primitive="bool"))
     bitness: str | UnsetType = field(default=UNSET, metadata=meta("bitness", primitive="str"))
     wow64: bool | UnsetType = field(default=UNSET, metadata=meta("wow64", primitive="bool"))
-    form_factors: list[str] | UnsetType = field(
+    form_factors: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("formFactors", is_list=True, primitive="str"),
     )
@@ -76,8 +77,11 @@ class SetClientHintsOverrideCommandParams(Record):
     client_hints: ClientHintsMetadata | None = field(
         metadata=meta("clientHints", required=True, nullable=True, ref="userAgentClientHints.ClientHintsMetadata"),
     )
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -92,8 +96,8 @@ class UserAgentClientHints(Domain):
     def set_client_hints_override(
         self,
         client_hints: ClientHintsMetadata | None,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute userAgentClientHints.setClientHintsOverride (internal, unsupported)."""
         params = SetClientHintsOverrideCommandParams(

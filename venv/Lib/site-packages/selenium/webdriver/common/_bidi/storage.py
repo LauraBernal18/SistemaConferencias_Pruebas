@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, TypeAlias
 
@@ -43,7 +44,7 @@ class PartitionKey(Record):
     _EXTENSIBLE = True
     user_context: str | UnsetType = field(default=UNSET, metadata=meta("userContext", primitive="str"))
     source_origin: str | UnsetType = field(default=UNSET, metadata=meta("sourceOrigin", primitive="str"))
-    extensions: dict[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
+    extensions: Mapping[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
 
 
 @register("storage.CookieFilter")
@@ -70,7 +71,7 @@ class CookieFilter(Record):
         default=UNSET,
         metadata=meta("expiry", primitive="int", min=0, max=9007199254740991),
     )
-    extensions: dict[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
+    extensions: Mapping[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
 
 
 @register("storage.BrowsingContextPartitionDescriptor")
@@ -97,7 +98,7 @@ class StorageKeyPartitionDescriptor(Record):
     type: str = field(default="storageKey", init=False, metadata=meta("type", required=True, fixed="storageKey"))
     user_context: str | UnsetType = field(default=UNSET, metadata=meta("userContext", primitive="str"))
     source_origin: str | UnsetType = field(default=UNSET, metadata=meta("sourceOrigin", primitive="str"))
-    extensions: dict[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
+    extensions: Mapping[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
 
 
 @register("storage.GetCookiesParameters")
@@ -123,7 +124,7 @@ class GetCookiesResult(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-storagegetcookiesresult
     """
 
-    cookies: list[Cookie] = field(metadata=meta("cookies", required=True, ref="network.Cookie", is_list=True))
+    cookies: Sequence[Cookie] = field(metadata=meta("cookies", required=True, ref="network.Cookie", is_list=True))
     partition_key: PartitionKey = field(metadata=meta("partitionKey", required=True, ref="storage.PartitionKey"))
 
 
@@ -147,7 +148,7 @@ class PartialCookie(Record):
         default=UNSET,
         metadata=meta("expiry", primitive="int", min=0, max=9007199254740991),
     )
-    extensions: dict[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
+    extensions: Mapping[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
 
 
 @register("storage.SetCookieParameters")

@@ -22,9 +22,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TYPE_CHECKING, TypeAlias
+from typing import TYPE_CHECKING, Any, TypeAlias
 
 from selenium.webdriver.common._bidi.domain import Domain
 from selenium.webdriver.common._bidi.serialization import UNSET, Record, Union, UnsetType, meta, register
@@ -90,7 +91,7 @@ class ConsoleLogEntry(Record):
     text: str | None = field(metadata=meta("text", required=True, nullable=True, primitive="str"))
     timestamp: int = field(metadata=meta("timestamp", required=True, primitive="int", min=0, max=9007199254740991))
     method: str = field(metadata=meta("method", required=True, primitive="str"))
-    args: list[RemoteValueValue] = field(
+    args: Sequence[RemoteValueValue] = field(
         metadata=meta("args", required=True, ref="script.RemoteValue", is_list=True),
     )
     type: str = field(default="console", init=False, metadata=meta("type", required=True, fixed="console"))
@@ -144,5 +145,17 @@ class Log(Domain):
         "entry_added": "log.entryAdded",
     }
     EVENT_TYPES = {
-        "log.entryAdded": "log.Entry",
+        "log.entryAdded": Entry,
     }
+
+    def add_entry_added_listener(self, listener: Callable[[Entry], Any]) -> str:
+        """Invoke ``listener`` with each log.entryAdded payload (internal, unsupported).
+
+        The listener gets a ``Entry``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-log-entryAdded
+        """
+        return self._add_listener("log.entryAdded", listener)

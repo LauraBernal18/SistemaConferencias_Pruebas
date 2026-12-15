@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, TypeAlias
@@ -170,7 +171,7 @@ class ArrayLocalValue(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-scriptarraylocalvalue
     """
 
-    value: list[LocalValueValue] = field(
+    value: Sequence[LocalValueValue] = field(
         metadata=meta("value", required=True, ref="script.LocalValue", is_list=True),
     )
     type: str = field(default="array", init=False, metadata=meta("type", required=True, fixed="array"))
@@ -196,7 +197,7 @@ class MapLocalValue(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-scriptmaplocalvalue
     """
 
-    value: list[list[Any]] = field(
+    value: Sequence[Sequence[Any]] = field(
         metadata=meta("value", required=True, ref="script.LocalValue", is_list=True, scalar="str"),
     )
     type: str = field(default="map", init=False, metadata=meta("type", required=True, fixed="map"))
@@ -210,7 +211,7 @@ class ObjectLocalValue(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-scriptobjectlocalvalue
     """
 
-    value: list[list[Any]] = field(
+    value: Sequence[Sequence[Any]] = field(
         metadata=meta("value", required=True, ref="script.LocalValue", is_list=True, scalar="str"),
     )
     type: str = field(default="object", init=False, metadata=meta("type", required=True, fixed="object"))
@@ -248,7 +249,7 @@ class SetLocalValue(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-scriptsetlocalvalue
     """
 
-    value: list[LocalValueValue] = field(
+    value: Sequence[LocalValueValue] = field(
         metadata=meta("value", required=True, ref="script.LocalValue", is_list=True),
     )
     type: str = field(default="set", init=False, metadata=meta("type", required=True, fixed="set"))
@@ -362,7 +363,7 @@ class DedicatedWorkerRealmInfo(Record):
 
     realm: str = field(metadata=meta("realm", required=True, primitive="str"))
     origin: str = field(metadata=meta("origin", required=True, primitive="str"))
-    owners: list[str] = field(metadata=meta("owners", required=True, is_list=True, primitive="str"))
+    owners: Sequence[str] = field(metadata=meta("owners", required=True, is_list=True, primitive="str"))
     type: str = field(
         default="dedicated-worker",
         init=False,
@@ -475,7 +476,7 @@ class SharedReference(Record):
     _EXTENSIBLE = True
     shared_id: str = field(metadata=meta("sharedId", required=True, primitive="str"))
     handle: str | UnsetType = field(default=UNSET, metadata=meta("handle", primitive="str"))
-    extensions: dict[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
+    extensions: Mapping[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
 
 
 @register("script.RemoteObjectReference")
@@ -489,7 +490,7 @@ class RemoteObjectReference(Record):
     _EXTENSIBLE = True
     handle: str = field(metadata=meta("handle", required=True, primitive="str"))
     shared_id: str | UnsetType = field(default=UNSET, metadata=meta("sharedId", primitive="str"))
-    extensions: dict[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
+    extensions: Mapping[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
 
 
 @register("script.SymbolRemoteValue")
@@ -516,7 +517,7 @@ class ArrayRemoteValue(Record):
     type: str = field(default="array", init=False, metadata=meta("type", required=True, fixed="array"))
     handle: str | UnsetType = field(default=UNSET, metadata=meta("handle", primitive="str"))
     internal_id: str | UnsetType = field(default=UNSET, metadata=meta("internalId", primitive="str"))
-    value: list[RemoteValueValue] | UnsetType = field(
+    value: Sequence[RemoteValueValue] | UnsetType = field(
         default=UNSET,
         metadata=meta("value", ref="script.RemoteValue", is_list=True),
     )
@@ -533,7 +534,7 @@ class ObjectRemoteValue(Record):
     type: str = field(default="object", init=False, metadata=meta("type", required=True, fixed="object"))
     handle: str | UnsetType = field(default=UNSET, metadata=meta("handle", primitive="str"))
     internal_id: str | UnsetType = field(default=UNSET, metadata=meta("internalId", primitive="str"))
-    value: list[list[Any]] | UnsetType = field(
+    value: Sequence[Sequence[Any]] | UnsetType = field(
         default=UNSET,
         metadata=meta("value", ref="script.RemoteValue", is_list=True, scalar="str"),
     )
@@ -591,7 +592,7 @@ class MapRemoteValue(Record):
     type: str = field(default="map", init=False, metadata=meta("type", required=True, fixed="map"))
     handle: str | UnsetType = field(default=UNSET, metadata=meta("handle", primitive="str"))
     internal_id: str | UnsetType = field(default=UNSET, metadata=meta("internalId", primitive="str"))
-    value: list[list[Any]] | UnsetType = field(
+    value: Sequence[Sequence[Any]] | UnsetType = field(
         default=UNSET,
         metadata=meta("value", ref="script.RemoteValue", is_list=True, scalar="str"),
     )
@@ -608,7 +609,7 @@ class SetRemoteValue(Record):
     type: str = field(default="set", init=False, metadata=meta("type", required=True, fixed="set"))
     handle: str | UnsetType = field(default=UNSET, metadata=meta("handle", primitive="str"))
     internal_id: str | UnsetType = field(default=UNSET, metadata=meta("internalId", primitive="str"))
-    value: list[RemoteValueValue] | UnsetType = field(
+    value: Sequence[RemoteValueValue] | UnsetType = field(
         default=UNSET,
         metadata=meta("value", ref="script.RemoteValue", is_list=True),
     )
@@ -729,7 +730,7 @@ class NodeListRemoteValue(Record):
     type: str = field(default="nodelist", init=False, metadata=meta("type", required=True, fixed="nodelist"))
     handle: str | UnsetType = field(default=UNSET, metadata=meta("handle", primitive="str"))
     internal_id: str | UnsetType = field(default=UNSET, metadata=meta("internalId", primitive="str"))
-    value: list[RemoteValueValue] | UnsetType = field(
+    value: Sequence[RemoteValueValue] | UnsetType = field(
         default=UNSET,
         metadata=meta("value", ref="script.RemoteValue", is_list=True),
     )
@@ -750,7 +751,7 @@ class HTMLCollectionRemoteValue(Record):
     )
     handle: str | UnsetType = field(default=UNSET, metadata=meta("handle", primitive="str"))
     internal_id: str | UnsetType = field(default=UNSET, metadata=meta("internalId", primitive="str"))
-    value: list[RemoteValueValue] | UnsetType = field(
+    value: Sequence[RemoteValueValue] | UnsetType = field(
         default=UNSET,
         metadata=meta("value", ref="script.RemoteValue", is_list=True),
     )
@@ -784,7 +785,7 @@ class NodeProperties(Record):
         metadata=meta("childNodeCount", required=True, primitive="int", min=0, max=9007199254740991),
     )
     attributes: Any | UnsetType = field(default=UNSET, metadata=meta("attributes"))
-    children: list[NodeRemoteValue] | UnsetType = field(
+    children: Sequence[NodeRemoteValue] | UnsetType = field(
         default=UNSET,
         metadata=meta("children", ref="script.NodeRemoteValue", is_list=True),
     )
@@ -874,7 +875,7 @@ class StackTrace(Record):
     See https://w3c.github.io/webdriver-bidi/#type-script-StackTrace
     """
 
-    call_frames: list[StackFrame] = field(
+    call_frames: Sequence[StackFrame] = field(
         metadata=meta("callFrames", required=True, ref="script.StackFrame", is_list=True),
     )
 
@@ -924,12 +925,15 @@ class AddPreloadScriptParameters(Record):
     """
 
     function_declaration: str = field(metadata=meta("functionDeclaration", required=True, primitive="str"))
-    arguments: list[ChannelValue] | UnsetType = field(
+    arguments: Sequence[ChannelValue] | UnsetType = field(
         default=UNSET,
         metadata=meta("arguments", ref="script.ChannelValue", is_list=True),
     )
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -955,7 +959,7 @@ class DisownParameters(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-scriptdisownparameters
     """
 
-    handles: list[str] = field(metadata=meta("handles", required=True, is_list=True, primitive="str"))
+    handles: Sequence[str] = field(metadata=meta("handles", required=True, is_list=True, primitive="str"))
     target: TargetValue = field(metadata=meta("target", required=True, ref="script.Target"))
 
 
@@ -970,7 +974,7 @@ class CallFunctionParameters(Record):
     function_declaration: str = field(metadata=meta("functionDeclaration", required=True, primitive="str"))
     await_promise: bool = field(metadata=meta("awaitPromise", required=True, primitive="bool"))
     target: TargetValue = field(metadata=meta("target", required=True, ref="script.Target"))
-    arguments: list[LocalValueValue] | UnsetType = field(
+    arguments: Sequence[LocalValueValue] | UnsetType = field(
         default=UNSET,
         metadata=meta("arguments", ref="script.LocalValue", is_list=True),
     )
@@ -1028,7 +1032,7 @@ class GetRealmsResult(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-scriptgetrealmsresult
     """
 
-    realms: list[RealmInfoValue] = field(
+    realms: Sequence[RealmInfoValue] = field(
         metadata=meta("realms", required=True, ref="script.RealmInfo", is_list=True),
     )
 
@@ -1321,17 +1325,17 @@ class Script(Domain):
         "realm_destroyed": "script.realmDestroyed",
     }
     EVENT_TYPES = {
-        "script.message": "script.MessageParameters",
-        "script.realmCreated": "script.RealmInfo",
-        "script.realmDestroyed": "script.RealmDestroyedParameters",
+        "script.message": MessageParameters,
+        "script.realmCreated": RealmInfo,
+        "script.realmDestroyed": RealmDestroyedParameters,
     }
 
     def add_preload_script(
         self,
         function_declaration: str,
-        arguments: list[ChannelValue] | UnsetType = UNSET,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        arguments: Sequence[ChannelValue] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
         sandbox: str | UnsetType = UNSET,
     ) -> AddPreloadScriptResult:
         """Execute script.addPreloadScript (internal, unsupported).
@@ -1352,7 +1356,7 @@ class Script(Domain):
         function_declaration: str,
         await_promise: bool,
         target: TargetValue,
-        arguments: list[LocalValueValue] | UnsetType = UNSET,
+        arguments: Sequence[LocalValueValue] | UnsetType = UNSET,
         result_ownership: ResultOwnership | UnsetType = UNSET,
         serialization_options: SerializationOptions | UnsetType = UNSET,
         this: LocalValueValue | UnsetType = UNSET,
@@ -1374,7 +1378,7 @@ class Script(Domain):
         )
         return self._execute("script.callFunction", params=params, result=EvaluationResult)
 
-    def disown(self, handles: list[str], target: TargetValue) -> Any:
+    def disown(self, handles: Sequence[str], target: TargetValue) -> Any:
         """Execute script.disown (internal, unsupported).
 
         See https://w3c.github.io/webdriver-bidi/#command-script-disown
@@ -1420,3 +1424,39 @@ class Script(Domain):
         """
         params = RemovePreloadScriptParameters(script=script)
         return self._execute("script.removePreloadScript", params=params, result=None)
+
+    def add_message_listener(self, listener: Callable[[MessageParameters], Any]) -> str:
+        """Invoke ``listener`` with each script.message payload (internal, unsupported).
+
+        The listener gets a ``MessageParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-script-message
+        """
+        return self._add_listener("script.message", listener)
+
+    def add_realm_created_listener(self, listener: Callable[[RealmInfo], Any]) -> str:
+        """Invoke ``listener`` with each script.realmCreated payload (internal, unsupported).
+
+        The listener gets a ``RealmInfo``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-script-realmCreated
+        """
+        return self._add_listener("script.realmCreated", listener)
+
+    def add_realm_destroyed_listener(self, listener: Callable[[RealmDestroyedParameters], Any]) -> str:
+        """Invoke ``listener`` with each script.realmDestroyed payload (internal, unsupported).
+
+        The listener gets a ``RealmDestroyedParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-script-realmDestroyed
+        """
+        return self._add_listener("script.realmDestroyed", listener)

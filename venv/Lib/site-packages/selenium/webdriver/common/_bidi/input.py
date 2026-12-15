@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Literal, TypeAlias
@@ -66,7 +67,7 @@ class PerformActionsParameters(Record):
     """
 
     context: str = field(metadata=meta("context", required=True, primitive="str"))
-    actions: list[SourceActionsValue] = field(
+    actions: Sequence[SourceActionsValue] = field(
         metadata=meta("actions", required=True, ref="input.SourceActions", is_list=True),
     )
 
@@ -80,7 +81,7 @@ class NoneSourceActions(Record):
     """
 
     id: str = field(metadata=meta("id", required=True, primitive="str"))
-    actions: list[PauseAction] = field(
+    actions: Sequence[PauseAction] = field(
         metadata=meta("actions", required=True, ref="input.PauseAction", is_list=True),
     )
     type: str = field(default="none", init=False, metadata=meta("type", required=True, fixed="none"))
@@ -95,7 +96,7 @@ class KeySourceActions(Record):
     """
 
     id: str = field(metadata=meta("id", required=True, primitive="str"))
-    actions: list[KeySourceActionValue] = field(
+    actions: Sequence[KeySourceActionValue] = field(
         metadata=meta("actions", required=True, ref="input.KeySourceAction", is_list=True),
     )
     type: str = field(default="key", init=False, metadata=meta("type", required=True, fixed="key"))
@@ -110,7 +111,7 @@ class PointerSourceActions(Record):
     """
 
     id: str = field(metadata=meta("id", required=True, primitive="str"))
-    actions: list[PointerSourceActionValue] = field(
+    actions: Sequence[PointerSourceActionValue] = field(
         metadata=meta("actions", required=True, ref="input.PointerSourceAction", is_list=True),
     )
     type: str = field(default="pointer", init=False, metadata=meta("type", required=True, fixed="pointer"))
@@ -143,7 +144,7 @@ class WheelSourceActions(Record):
     """
 
     id: str = field(metadata=meta("id", required=True, primitive="str"))
-    actions: list[WheelSourceActionValue] = field(
+    actions: Sequence[WheelSourceActionValue] = field(
         metadata=meta("actions", required=True, ref="input.WheelSourceAction", is_list=True),
     )
     type: str = field(default="wheel", init=False, metadata=meta("type", required=True, fixed="wheel"))
@@ -351,7 +352,7 @@ class SetFilesParameters(Record):
 
     context: str = field(metadata=meta("context", required=True, primitive="str"))
     element: SharedReference = field(metadata=meta("element", required=True, ref="script.SharedReference"))
-    files: list[str] = field(metadata=meta("files", required=True, is_list=True, primitive="str"))
+    files: Sequence[str] = field(metadata=meta("files", required=True, is_list=True, primitive="str"))
 
 
 @register("input.FileDialogInfo")
@@ -481,10 +482,10 @@ class Input(Domain):
         "file_dialog_opened": "input.fileDialogOpened",
     }
     EVENT_TYPES = {
-        "input.fileDialogOpened": "input.FileDialogInfo",
+        "input.fileDialogOpened": FileDialogInfo,
     }
 
-    def perform_actions(self, context: str, actions: list[SourceActionsValue]) -> Any:
+    def perform_actions(self, context: str, actions: Sequence[SourceActionsValue]) -> Any:
         """Execute input.performActions (internal, unsupported).
 
         See https://w3c.github.io/webdriver-bidi/#command-input-performActions
@@ -500,10 +501,22 @@ class Input(Domain):
         params = ReleaseActionsParameters(context=context)
         return self._execute("input.releaseActions", params=params, result=None)
 
-    def set_files(self, context: str, element: SharedReference, files: list[str]) -> Any:
+    def set_files(self, context: str, element: SharedReference, files: Sequence[str]) -> Any:
         """Execute input.setFiles (internal, unsupported).
 
         See https://w3c.github.io/webdriver-bidi/#command-input-setFiles
         """
         params = SetFilesParameters(context=context, element=element, files=files)
         return self._execute("input.setFiles", params=params, result=None)
+
+    def add_file_dialog_opened_listener(self, listener: Callable[[FileDialogInfo], Any]) -> str:
+        """Invoke ``listener`` with each input.fileDialogOpened payload (internal, unsupported).
+
+        The listener gets a ``FileDialogInfo``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+
+        See https://w3c.github.io/webdriver-bidi/#event-input-fileDialogOpened
+        """
+        return self._add_listener("input.fileDialogOpened", listener)

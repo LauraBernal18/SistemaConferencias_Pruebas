@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, TypeAlias
@@ -250,8 +251,11 @@ class SetForcedColorsModeThemeOverrideParameters(Record):
     theme: ForcedColorsModeTheme | None = field(
         metadata=meta("theme", required=True, nullable=True, enum="emulation.ForcedColorsModeTheme"),
     )
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -310,8 +314,11 @@ class SetLocaleOverrideParameters(Record):
     """
 
     locale: str | None = field(metadata=meta("locale", required=True, nullable=True, primitive="str"))
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -328,8 +335,11 @@ class SetMediaFeaturesOverrideParameters(Record):
     features: MediaFeatures | None = field(
         metadata=meta("features", required=True, nullable=True, ref="emulation.MediaFeatures"),
     )
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -472,8 +482,11 @@ class SetNetworkConditionsParameters(Record):
     network_conditions: NetworkConditionsOffline | None = field(
         metadata=meta("networkConditions", required=True, nullable=True, ref="emulation.NetworkConditionsOffline"),
     )
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -513,8 +526,11 @@ class SetScreenSettingsOverrideParameters(Record):
     screen_area: ScreenArea | None = field(
         metadata=meta("screenArea", required=True, nullable=True, ref="emulation.ScreenArea"),
     )
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -547,8 +563,11 @@ class SetScreenOrientationOverrideParameters(Record):
     screen_orientation: ScreenOrientation | None = field(
         metadata=meta("screenOrientation", required=True, nullable=True, ref="emulation.ScreenOrientation"),
     )
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -563,8 +582,11 @@ class SetUserAgentOverrideParameters(Record):
     """
 
     user_agent: str | None = field(metadata=meta("userAgent", required=True, nullable=True, primitive="str"))
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -579,8 +601,11 @@ class SetViewportMetaOverrideParameters(Record):
     """
 
     viewport_meta: bool | None = field(metadata=meta("viewportMeta", required=True, nullable=True, fixed=True))
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -595,8 +620,11 @@ class SetScriptingEnabledParameters(Record):
     """
 
     enabled: bool | None = field(metadata=meta("enabled", required=True, nullable=True, fixed=False))
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -613,8 +641,11 @@ class SetScrollbarTypeOverrideParameters(Record):
     scrollbar_type: SetScrollbarTypeOverrideParametersScrollbarType | None = field(
         metadata=meta("scrollbarType", required=True, nullable=True, enum="emulation.SetScrollbarTypeOverrideParametersScrollbarType"),
     )
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -631,8 +662,11 @@ class SetTextLayoutModeOverrideParameters(Record):
     text_layout_mode: TextLayoutMode | None = field(
         metadata=meta("textLayoutMode", required=True, nullable=True, enum="emulation.TextLayoutMode"),
     )
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -647,8 +681,11 @@ class SetTimezoneOverrideParameters(Record):
     """
 
     timezone: str | None = field(metadata=meta("timezone", required=True, nullable=True, primitive="str"))
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -665,8 +702,11 @@ class SetTouchOverrideParameters(Record):
     max_touch_points: int | None = field(
         metadata=meta("maxTouchPoints", required=True, nullable=True, primitive="int", min=1, max=9007199254740991),
     )
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -678,8 +718,11 @@ class SetGeolocationOverrideParametersCoordinates(Record):
     coordinates: GeolocationCoordinates | None = field(
         metadata=meta("coordinates", required=True, nullable=True, ref="emulation.GeolocationCoordinates"),
     )
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -691,8 +734,11 @@ class SetGeolocationOverrideParametersError(Record):
     error: GeolocationPositionError = field(
         metadata=meta("error", required=True, ref="emulation.GeolocationPositionError"),
     )
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -727,8 +773,8 @@ class Emulation(Domain):
     def set_forced_colors_mode_theme_override(
         self,
         theme: ForcedColorsModeTheme | None,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute emulation.setForcedColorsModeThemeOverride (internal, unsupported).
 
@@ -743,8 +789,8 @@ class Emulation(Domain):
 
     def set_geolocation_override(
         self,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
         coordinates: GeolocationCoordinates | None | UnsetType = UNSET,
         error: GeolocationPositionError | UnsetType = UNSET,
     ) -> Any:
@@ -763,8 +809,8 @@ class Emulation(Domain):
     def set_locale_override(
         self,
         locale: str | None,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute emulation.setLocaleOverride (internal, unsupported).
 
@@ -776,8 +822,8 @@ class Emulation(Domain):
     def set_media_features_override(
         self,
         features: MediaFeatures | None,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute emulation.setMediaFeaturesOverride (internal, unsupported).
 
@@ -793,8 +839,8 @@ class Emulation(Domain):
     def set_network_conditions(
         self,
         network_conditions: NetworkConditionsOffline | None,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute emulation.setNetworkConditions (internal, unsupported).
 
@@ -810,8 +856,8 @@ class Emulation(Domain):
     def set_screen_orientation_override(
         self,
         screen_orientation: ScreenOrientation | None,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute emulation.setScreenOrientationOverride (internal, unsupported).
 
@@ -827,8 +873,8 @@ class Emulation(Domain):
     def set_screen_settings_override(
         self,
         screen_area: ScreenArea | None,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute emulation.setScreenSettingsOverride (internal, unsupported).
 
@@ -844,8 +890,8 @@ class Emulation(Domain):
     def set_scripting_enabled(
         self,
         enabled: bool | None,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute emulation.setScriptingEnabled (internal, unsupported).
 
@@ -857,8 +903,8 @@ class Emulation(Domain):
     def set_scrollbar_type_override(
         self,
         scrollbar_type: SetScrollbarTypeOverrideParametersScrollbarType | None,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute emulation.setScrollbarTypeOverride (internal, unsupported).
 
@@ -874,8 +920,8 @@ class Emulation(Domain):
     def set_text_layout_mode_override(
         self,
         text_layout_mode: TextLayoutMode | None,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute emulation.setTextLayoutModeOverride (internal, unsupported).
 
@@ -891,8 +937,8 @@ class Emulation(Domain):
     def set_timezone_override(
         self,
         timezone: str | None,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute emulation.setTimezoneOverride (internal, unsupported).
 
@@ -908,8 +954,8 @@ class Emulation(Domain):
     def set_touch_override(
         self,
         max_touch_points: int | None,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute emulation.setTouchOverride (internal, unsupported).
 
@@ -925,8 +971,8 @@ class Emulation(Domain):
     def set_user_agent_override(
         self,
         user_agent: str | None,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute emulation.setUserAgentOverride (internal, unsupported).
 
@@ -942,8 +988,8 @@ class Emulation(Domain):
     def set_viewport_meta_override(
         self,
         viewport_meta: bool | None,
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute emulation.setViewportMetaOverride (internal, unsupported).
 

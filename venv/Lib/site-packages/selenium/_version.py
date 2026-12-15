@@ -15,4 +15,4 @@
 # specific language governing permissions and limitations
 # under the License.
 
-__version__ = "4.54.0"
+__version__ = "4.55.0"

@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Any, TypeAlias
@@ -108,7 +109,7 @@ class GetClientWindowsResult(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-browsergetclientwindowsresult
     """
 
-    client_windows: list[ClientWindowInfo] = field(
+    client_windows: Sequence[ClientWindowInfo] = field(
         metadata=meta("clientWindows", required=True, ref="browser.ClientWindowInfo", is_list=True),
     )
 
@@ -121,7 +122,7 @@ class GetUserContextsResult(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-browsergetusercontextsresult
     """
 
-    user_contexts: list[UserContextInfo] = field(
+    user_contexts: Sequence[UserContextInfo] = field(
         metadata=meta("userContexts", required=True, ref="browser.UserContextInfo", is_list=True),
     )
 
@@ -148,7 +149,7 @@ class SetDownloadBehaviorParameters(Record):
     download_behavior: DownloadBehaviorValue | None = field(
         metadata=meta("downloadBehavior", required=True, nullable=True, ref="browser.DownloadBehavior"),
     )
-    user_contexts: list[str] | UnsetType = field(
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -318,7 +319,7 @@ class Browser(Domain):
     def set_download_behavior(
         self,
         download_behavior: DownloadBehaviorValue | None,
-        user_contexts: list[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute browser.setDownloadBehavior (internal, unsupported).
 

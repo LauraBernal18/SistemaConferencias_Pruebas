@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, TypeAlias
@@ -54,7 +55,7 @@ class CapabilitiesRequest(Record):
         default=UNSET,
         metadata=meta("alwaysMatch", ref="session.CapabilityRequest"),
     )
-    first_match: list[CapabilityRequest] | UnsetType = field(
+    first_match: Sequence[CapabilityRequest] | UnsetType = field(
         default=UNSET,
         metadata=meta("firstMatch", ref="session.CapabilityRequest", is_list=True),
     )
@@ -85,7 +86,7 @@ class CapabilityRequest(Record):
         metadata=meta("unhandledPromptBehavior", ref="session.UserPromptHandler"),
     )
     moz_firefox_options: Any | UnsetType = field(default=UNSET, metadata=meta("moz:firefoxOptions"))
-    extensions: dict[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
+    extensions: Mapping[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
 
 
 @register("session.CapabilityResponse")
@@ -128,7 +129,7 @@ class CapabilityResponse(Record):
         metadata=meta("moz:shutdownTimeout", primitive="int", min=0, max=9007199254740991),
     )
     moz_user_context: str | UnsetType = field(default=UNSET, metadata=meta("moz:userContext", primitive="str"))
-    extensions: dict[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
+    extensions: Mapping[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
 
 
 @register("session.AutodetectProxyConfiguration")
@@ -145,7 +146,7 @@ class AutodetectProxyConfiguration(Record):
         init=False,
         metadata=meta("proxyType", required=True, fixed="autodetect"),
     )
-    extensions: dict[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
+    extensions: Mapping[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
 
 
 @register("session.DirectProxyConfiguration")
@@ -158,7 +159,7 @@ class DirectProxyConfiguration(Record):
 
     _EXTENSIBLE = True
     proxy_type: str = field(default="direct", init=False, metadata=meta("proxyType", required=True, fixed="direct"))
-    extensions: dict[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
+    extensions: Mapping[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
 
 
 @register("session.ManualProxyConfiguration")
@@ -175,8 +176,11 @@ class ManualProxyConfiguration(Record):
     proxy_type: str = field(default="manual", init=False, metadata=meta("proxyType", required=True, fixed="manual"))
     http_proxy: str | UnsetType = field(default=UNSET, metadata=meta("httpProxy", primitive="str"))
     ssl_proxy: str | UnsetType = field(default=UNSET, metadata=meta("sslProxy", primitive="str"))
-    no_proxy: list[str] | UnsetType = field(default=UNSET, metadata=meta("noProxy", is_list=True, primitive="str"))
-    extensions: dict[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
+    no_proxy: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("noProxy", is_list=True, primitive="str"),
+    )
+    extensions: Mapping[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
 
 
 @register("session.SocksProxyConfiguration")
@@ -202,7 +206,7 @@ class PacProxyConfiguration(Record):
     _EXTENSIBLE = True
     proxy_autoconfig_url: str = field(metadata=meta("proxyAutoconfigUrl", required=True, primitive="str"))
     proxy_type: str = field(default="pac", init=False, metadata=meta("proxyType", required=True, fixed="pac"))
-    extensions: dict[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
+    extensions: Mapping[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
 
 
 @register("session.SystemProxyConfiguration")
@@ -215,7 +219,7 @@ class SystemProxyConfiguration(Record):
 
     _EXTENSIBLE = True
     proxy_type: str = field(default="system", init=False, metadata=meta("proxyType", required=True, fixed="system"))
-    extensions: dict[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
+    extensions: Mapping[str, Any] | UnsetType = field(default=UNSET, metadata=meta("extensions"))
 
 
 @register("session.UserPromptHandler")
@@ -260,9 +264,12 @@ class SubscribeParameters(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-sessionsubscribeparameters
     """
 
-    events: list[str] = field(metadata=meta("events", required=True, is_list=True, primitive="str"))
-    contexts: list[str] | UnsetType = field(default=UNSET, metadata=meta("contexts", is_list=True, primitive="str"))
-    user_contexts: list[str] | UnsetType = field(
+    events: Sequence[str] = field(metadata=meta("events", required=True, is_list=True, primitive="str"))
+    contexts: Sequence[str] | UnsetType = field(
+        default=UNSET,
+        metadata=meta("contexts", is_list=True, primitive="str"),
+    )
+    user_contexts: Sequence[str] | UnsetType = field(
         default=UNSET,
         metadata=meta("userContexts", is_list=True, primitive="str"),
     )
@@ -276,7 +283,9 @@ class UnsubscribeByIDRequest(Record):
     See https://w3c.github.io/webdriver-bidi/#type-session-UnsubscribeByIDRequest
     """
 
-    subscriptions: list[str] = field(metadata=meta("subscriptions", required=True, is_list=True, primitive="str"))
+    subscriptions: Sequence[str] = field(
+        metadata=meta("subscriptions", required=True, is_list=True, primitive="str"),
+    )
 
 
 @register("session.UnsubscribeByAttributesRequest")
@@ -287,7 +296,7 @@ class UnsubscribeByAttributesRequest(Record):
     See https://w3c.github.io/webdriver-bidi/#type-session-UnsubscribeByAttributesRequest
     """
 
-    events: list[str] = field(metadata=meta("events", required=True, is_list=True, primitive="str"))
+    events: Sequence[str] = field(metadata=meta("events", required=True, is_list=True, primitive="str"))
 
 
 @register("session.StatusResult")
@@ -337,7 +346,7 @@ class SubscribeResult(Record):
     See https://w3c.github.io/webdriver-bidi/#cddl-type-sessionsubscriberesult
     """
 
-    subscription: str = field(metadata=meta("subscription", required=True, primitive="str"))
+    subscription: str | UnsetType = field(default=UNSET, metadata=meta("subscription", primitive="str"))
 
 
 @register("session.ProxyConfiguration")
@@ -413,9 +422,9 @@ class Session(Domain):
 
     def subscribe(
         self,
-        events: list[str],
-        contexts: list[str] | UnsetType = UNSET,
-        user_contexts: list[str] | UnsetType = UNSET,
+        events: Sequence[str],
+        contexts: Sequence[str] | UnsetType = UNSET,
+        user_contexts: Sequence[str] | UnsetType = UNSET,
     ) -> SubscribeResult:
         """Execute session.subscribe (internal, unsupported).
 
@@ -426,8 +435,8 @@ class Session(Domain):
 
     def unsubscribe(
         self,
-        events: list[str] | UnsetType = UNSET,
-        subscriptions: list[str] | UnsetType = UNSET,
+        events: Sequence[str] | UnsetType = UNSET,
+        subscriptions: Sequence[str] | UnsetType = UNSET,
     ) -> Any:
         """Execute session.unsubscribe (internal, unsupported).
 

@@ -22,6 +22,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, TypeAlias
@@ -144,9 +145,9 @@ class ScanRecord(Record):
     """
 
     name: str | UnsetType = field(default=UNSET, metadata=meta("name", primitive="str"))
-    uuids: list[str] | UnsetType = field(default=UNSET, metadata=meta("uuids", is_list=True, primitive="str"))
+    uuids: Sequence[str] | UnsetType = field(default=UNSET, metadata=meta("uuids", is_list=True, primitive="str"))
     appearance: float | UnsetType = field(default=UNSET, metadata=meta("appearance", primitive="float"))
-    manufacturer_data: list[BluetoothManufacturerData] | UnsetType = field(
+    manufacturer_data: Sequence[BluetoothManufacturerData] | UnsetType = field(
         default=UNSET,
         metadata=meta("manufacturerData", ref="bluetooth.BluetoothManufacturerData", is_list=True),
     )
@@ -189,10 +190,10 @@ class SimulatePreconnectedPeripheralParameters(Record):
     context: str = field(metadata=meta("context", required=True, primitive="str"))
     address: str = field(metadata=meta("address", required=True, primitive="str"))
     name: str = field(metadata=meta("name", required=True, primitive="str"))
-    manufacturer_data: list[BluetoothManufacturerData] = field(
+    manufacturer_data: Sequence[BluetoothManufacturerData] = field(
         metadata=meta("manufacturerData", required=True, ref="bluetooth.BluetoothManufacturerData", is_list=True),
     )
-    known_service_uuids: list[str] = field(
+    known_service_uuids: Sequence[str] = field(
         metadata=meta("knownServiceUuids", required=True, is_list=True, primitive="str"),
     )
 
@@ -302,7 +303,7 @@ class SimulateCharacteristicResponseParameters(Record):
         metadata=meta("type", required=True, enum="bluetooth.SimulateCharacteristicResponseParametersType"),
     )
     code: int = field(metadata=meta("code", required=True, primitive="int"))
-    data: list[int] | UnsetType = field(default=UNSET, metadata=meta("data", is_list=True, primitive="int"))
+    data: Sequence[int] | UnsetType = field(default=UNSET, metadata=meta("data", is_list=True, primitive="int"))
 
 
 @register("bluetooth.SimulateDescriptorParameters")
@@ -340,7 +341,7 @@ class SimulateDescriptorResponseParameters(Record):
         metadata=meta("type", required=True, enum="bluetooth.SimulateDescriptorResponseParametersType"),
     )
     code: int = field(metadata=meta("code", required=True, primitive="int"))
-    data: list[int] | UnsetType = field(default=UNSET, metadata=meta("data", is_list=True, primitive="int"))
+    data: Sequence[int] | UnsetType = field(default=UNSET, metadata=meta("data", is_list=True, primitive="int"))
 
 
 @register("bluetooth.RequestDevicePromptUpdatedParameters")
@@ -353,7 +354,7 @@ class RequestDevicePromptUpdatedParameters(Record):
 
     context: str = field(metadata=meta("context", required=True, primitive="str"))
     prompt: str = field(metadata=meta("prompt", required=True, primitive="str"))
-    devices: list[RequestDeviceInfo] = field(
+    devices: Sequence[RequestDeviceInfo] = field(
         metadata=meta("devices", required=True, ref="bluetooth.RequestDeviceInfo", is_list=True),
     )
 
@@ -385,7 +386,7 @@ class CharacteristicEventGeneratedParameters(Record):
     type: CharacteristicEventGeneratedParametersType = field(
         metadata=meta("type", required=True, enum="bluetooth.CharacteristicEventGeneratedParametersType"),
     )
-    data: list[int] | UnsetType = field(default=UNSET, metadata=meta("data", is_list=True, primitive="int"))
+    data: Sequence[int] | UnsetType = field(default=UNSET, metadata=meta("data", is_list=True, primitive="int"))
 
 
 @register("bluetooth.DescriptorEventGeneratedParameters")
@@ -404,7 +405,7 @@ class DescriptorEventGeneratedParameters(Record):
     type: DescriptorEventGeneratedParametersType = field(
         metadata=meta("type", required=True, enum="bluetooth.DescriptorEventGeneratedParametersType"),
     )
-    data: list[int] | UnsetType = field(default=UNSET, metadata=meta("data", is_list=True, primitive="int"))
+    data: Sequence[int] | UnsetType = field(default=UNSET, metadata=meta("data", is_list=True, primitive="int"))
 
 
 @register("bluetooth.HandleRequestDevicePromptParameters_AcceptParameters")
@@ -457,10 +458,10 @@ class Bluetooth(Domain):
         "descriptor_event_generated": "bluetooth.descriptorEventGenerated",
     }
     EVENT_TYPES = {
-        "bluetooth.requestDevicePromptUpdated": "bluetooth.RequestDevicePromptUpdatedParameters",
-        "bluetooth.gattConnectionAttempted": "bluetooth.GattConnectionAttemptedParameters",
-        "bluetooth.characteristicEventGenerated": "bluetooth.CharacteristicEventGeneratedParameters",
-        "bluetooth.descriptorEventGenerated": "bluetooth.DescriptorEventGeneratedParameters",
+        "bluetooth.requestDevicePromptUpdated": RequestDevicePromptUpdatedParameters,
+        "bluetooth.gattConnectionAttempted": GattConnectionAttemptedParameters,
+        "bluetooth.characteristicEventGenerated": CharacteristicEventGeneratedParameters,
+        "bluetooth.descriptorEventGenerated": DescriptorEventGeneratedParameters,
     }
 
     def handle_request_device_prompt(
@@ -499,8 +500,8 @@ class Bluetooth(Domain):
         context: str,
         address: str,
         name: str,
-        manufacturer_data: list[BluetoothManufacturerData],
-        known_service_uuids: list[str],
+        manufacturer_data: Sequence[BluetoothManufacturerData],
+        known_service_uuids: Sequence[str],
     ) -> Any:
         """Execute bluetooth.simulatePreconnectedPeripheral (internal, unsupported)."""
         params = SimulatePreconnectedPeripheralParameters(
@@ -560,7 +561,7 @@ class Bluetooth(Domain):
         characteristic_uuid: str,
         type: SimulateCharacteristicResponseParametersType,
         code: int,
-        data: list[int] | UnsetType = UNSET,
+        data: Sequence[int] | UnsetType = UNSET,
     ) -> Any:
         """Execute bluetooth.simulateCharacteristicResponse (internal, unsupported)."""
         params = SimulateCharacteristicResponseParameters(
@@ -603,7 +604,7 @@ class Bluetooth(Domain):
         descriptor_uuid: str,
         type: SimulateDescriptorResponseParametersType,
         code: int,
-        data: list[int] | UnsetType = UNSET,
+        data: Sequence[int] | UnsetType = UNSET,
     ) -> Any:
         """Execute bluetooth.simulateDescriptorResponse (internal, unsupported)."""
         params = SimulateDescriptorResponseParameters(
@@ -617,3 +618,55 @@ class Bluetooth(Domain):
             data=data,
         )
         return self._execute("bluetooth.simulateDescriptorResponse", params=params, result=None)
+
+    def add_request_device_prompt_updated_listener(
+        self,
+        listener: Callable[[RequestDevicePromptUpdatedParameters], Any],
+    ) -> str:
+        """Invoke ``listener`` with each bluetooth.requestDevicePromptUpdated payload (internal, unsupported).
+
+        The listener gets a ``RequestDevicePromptUpdatedParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+        """
+        return self._add_listener("bluetooth.requestDevicePromptUpdated", listener)
+
+    def add_gatt_connection_attempted_listener(
+        self,
+        listener: Callable[[GattConnectionAttemptedParameters], Any],
+    ) -> str:
+        """Invoke ``listener`` with each bluetooth.gattConnectionAttempted payload (internal, unsupported).
+
+        The listener gets a ``GattConnectionAttemptedParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+        """
+        return self._add_listener("bluetooth.gattConnectionAttempted", listener)
+
+    def add_characteristic_event_generated_listener(
+        self,
+        listener: Callable[[CharacteristicEventGeneratedParameters], Any],
+    ) -> str:
+        """Invoke ``listener`` with each bluetooth.characteristicEventGenerated payload (internal, unsupported).
+
+        The listener gets a ``CharacteristicEventGeneratedParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+        """
+        return self._add_listener("bluetooth.characteristicEventGenerated", listener)
+
+    def add_descriptor_event_generated_listener(
+        self,
+        listener: Callable[[DescriptorEventGeneratedParameters], Any],
+    ) -> str:
+        """Invoke ``listener`` with each bluetooth.descriptorEventGenerated payload (internal, unsupported).
+
+        The listener gets a ``DescriptorEventGeneratedParameters``; one that fails validation is logged and not delivered.
+        Each payload is invoked on its own thread, without waiting for earlier ones. This sends
+        nothing: payloads arrive once the caller subscribes with ``Session.subscribe``.
+        Returns the id to pass to ``remove_listener``.
+        """
+        return self._add_listener("bluetooth.descriptorEventGenerated", listener)
