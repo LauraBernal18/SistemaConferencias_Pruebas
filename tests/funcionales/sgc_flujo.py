@@ -67,6 +67,11 @@ def token_de(quien):
     if correo not in _tokens:
         respuesta = requests.post(f'{API}/auth/login/', timeout=120, json={
             'email': correo, 'password': PASSWORD, 'captcha_token': TOKEN_CAPTCHA})
+        if respuesta.status_code == 401 and correo.lower() == AUTOR2.lower():
+            # El segundo autor no existe en este entorno (por ejemplo en Render): se crea y se reintenta.
+            crear_autor2()
+            respuesta = requests.post(f'{API}/auth/login/', timeout=120, json={
+                'email': correo, 'password': PASSWORD, 'captcha_token': TOKEN_CAPTCHA})
         assert respuesta.status_code == 200, (
             f'No se pudo iniciar sesión con {correo}: {respuesta.status_code} {respuesta.text[:200]}')
         _tokens[correo] = respuesta.json()['access']
@@ -99,6 +104,17 @@ def id_usuario(correo):
         if usuario['email'].lower() == correo.lower():
             return usuario['id']
     raise AssertionError(f'No existe la cuenta {correo}')
+
+
+def crear_autor2():
+    """Crea la cuenta del segundo autor (SGC_AUTOR2) con la contraseña de pruebas, si no existe."""
+    existentes = {u['email'].lower() for u in datos('GET', '/usuarios/', 'admin', 'ADMIN')}
+    assert AUTOR2.lower() not in existentes, (
+        f'{AUTOR2} existe en este entorno pero no entra con la contraseña de pruebas. '
+        'Use otro correo con: set SGC_AUTOR2=otro_correo@pruebas.co')
+    datos('POST', '/usuarios/', 'admin', 'ADMIN', json={
+        'first_name': 'Laura', 'last_name': 'Torres', 'email': AUTOR2,
+        'password': PASSWORD, 'institucion': 'Universidad del Valle', 'roles': ['AUTOR']})
 
 
 def asegurar_evaluadores():
