@@ -1,4 +1,5 @@
 
+import os
 import re
 from datetime import datetime
 from pathlib import Path
@@ -17,6 +18,11 @@ RUTA_DRIVER = ROOT / "drivers" / "chromedriver.exe"
 def navegador():
     options = webdriver.ChromeOptions()
     options.add_argument("--start-maximized")
+    # SGC_HEADLESS=1 ejecuta Chrome sin ventana (útil en servidores sin pantalla).
+    if os.getenv("SGC_HEADLESS"):
+        options.add_argument("--headless=new")
+        options.add_argument("--window-size=1400,2000")
+        options.add_argument("--no-sandbox")
 
     # Selenium Manager selecciona un ChromeDriver compatible.
     driver = webdriver.Chrome(options=options)
@@ -39,7 +45,19 @@ def _save_image(driver, item_name, suffix):
         'HU016', 'HU017', 'HU018', 'HU019', 'HU033'
     }
 
-    if hu in sprint_3:
+    sprint_4 = {
+        'HU020', 'HU021', 'HU022', 'HU023', 'HU024', 'HU025', 'HU013'
+    }
+
+    sprint_5 = {
+        'HU026', 'HU027', 'HU028', 'HU029', 'HU005'
+    }
+
+    if hu in sprint_5:
+        sprint = 'Sprint_5'
+    elif hu in sprint_4:
+        sprint = 'Sprint_4'
+    elif hu in sprint_3:
         sprint = 'Sprint_3'
     elif hu in sprint_2:
         sprint = 'Sprint_2'
