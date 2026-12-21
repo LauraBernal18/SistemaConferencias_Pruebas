@@ -49,7 +49,13 @@ def _save_image(driver, item_name, suffix):
         'HU020', 'HU021', 'HU022', 'HU023', 'HU024', 'HU025', 'HU013'
     }
 
-    if hu in sprint_4:
+    sprint_5 = {
+        'HU026', 'HU027', 'HU028', 'HU029', 'HU005'
+    }
+
+    if hu in sprint_5:
+        sprint = 'Sprint_5'
+    elif hu in sprint_4:
         sprint = 'Sprint_4'
     elif hu in sprint_3:
         sprint = 'Sprint_3'
