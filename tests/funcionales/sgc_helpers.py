@@ -41,10 +41,21 @@ def credentials(driver, email, password=PASSWORD):
 
 
 def captcha(driver):
-    toggle = driver.find_element(By.CSS_SELECTOR, '[role="checkbox"]')
-    if toggle.get_attribute('aria-checked') != 'true':
-        toggle.click()
-    WebDriverWait(driver, 10).until(lambda d: d.find_element(By.CSS_SELECTOR, '[role="checkbox"]').get_attribute('aria-checked') == 'true')
+    # El login puede mostrar dos verificaciones:
+    # - la casilla simulada «No soy un robot» (local, sin VITE_TURNSTILE_SITE_KEY), que hay que marcar;
+    # - el widget de Cloudflare Turnstile. En el entorno de pruebas usa la clave de prueba de
+    #   Cloudflare, que pasa sola y deja el token en el campo oculto cf-turnstile-response.
+    casilla = '[role="checkbox"]'
+    turnstile = 'input[name="cf-turnstile-response"]'
+    WebDriverWait(driver, 20).until(lambda d: d.find_elements(By.CSS_SELECTOR, casilla) or d.find_elements(By.CSS_SELECTOR, turnstile))
+    casillas = driver.find_elements(By.CSS_SELECTOR, casilla)
+    if casillas:
+        if casillas[0].get_attribute('aria-checked') != 'true':
+            casillas[0].click()
+        WebDriverWait(driver, 10).until(lambda d: d.find_element(By.CSS_SELECTOR, casilla).get_attribute('aria-checked') == 'true')
+    else:
+        WebDriverWait(driver, 30).until(lambda d: any(
+            campo.get_attribute('value') for campo in d.find_elements(By.CSS_SELECTOR, turnstile)))
 
 
 def login(driver, who='admin', password=PASSWORD, expected=True):
