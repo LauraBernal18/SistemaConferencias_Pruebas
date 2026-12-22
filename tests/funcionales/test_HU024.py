@@ -95,6 +95,9 @@ def abrir_agenda(driver, id_conf, usuario=AUTOR, publicada_esperada=True):
     esperar(driver, lambda d: d.find_element(
         By.CSS_SELECTOR, f'#selector-conferencia-agenda-general option[value="{id_conf}"]'),
         f'La conferencia {id_conf} no aparece en el selector de la agenda')
+    # El selector queda deshabilitado mientras la página carga (en Render puede tardar): se espera a que se habilite.
+    esperar(driver, lambda d: d.find_element(By.ID, 'selector-conferencia-agenda-general').is_enabled(),
+            'El selector de conferencias de la agenda no se habilitó')
     Select(driver.find_element(By.ID, 'selector-conferencia-agenda-general')).select_by_value(str(id_conf))
     if publicada_esperada:
         esperar(driver, lambda d: d.find_element(
