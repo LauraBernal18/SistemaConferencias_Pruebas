@@ -94,6 +94,11 @@ def abrir_generacion(driver, agenda, usuario=COMITE):
         'La conferencia de la prueba no aparece en el selector')
     Select(selector).select_by_value(str(agenda['id']))
     esperar(driver, lambda d: 'Estado de la agenda' in body(d) and 'Cargando' not in body(d))
+    # El botón de generar sigue deshabilitado mientras la página carga la configuración guardada
+    # (en Render puede tardar varios segundos): se espera a que se habilite o a que la agenda ya esté publicada.
+    esperar(driver, lambda d: 'Agenda ya publicada' in body(d) or any(
+        b.is_enabled() for b in d.find_elements(By.XPATH, '//button[normalize-space(.)="Generar propuesta de agenda"]')),
+        'El botón «Generar propuesta de agenda» no se habilitó')
 
 
 def boton(driver, texto):
@@ -311,8 +316,11 @@ def test_HU022_CP07_respeta_horario_y_descansos(navegador, evidencia, agenda):
     generar_si_falta(d, agenda)
     mostrar(d, DIA_1)
 
+    # Cada día muestra el bloque de descanso configurado. El formulario de la página no tiene campo
+    # de nombre para los descansos, así que al guardar desde la interfaz el bloque queda como «Descanso».
     for dia in d.find_elements(By.CSS_SELECTOR, 'section[aria-label^="Día"]'):
-        assert f'{DESCANSO[0]} – {DESCANSO[1]}' in dia.text and 'Café' in dia.text
+        assert f'{DESCANSO[0]} – {DESCANSO[1]}' in dia.text, 'No se muestra el descanso de 10:00 a 10:30'
+        assert 'Café' in dia.text or 'Descanso' in dia.text
 
     jornada = (hora(INICIO_JORNADA), hora(FIN_JORNADA))
     descanso = (hora(DESCANSO[0]), hora(DESCANSO[1]))
