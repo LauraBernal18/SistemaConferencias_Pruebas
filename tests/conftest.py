@@ -91,10 +91,21 @@ def pytest_runtest_makereport(item, call):
             if path:
                 report.sections.append(('Captura de fallo', path))
 
+    # Si el caso pasó y no guardó su propia evidencia con el fixture `evidencia`,
+    # se guarda una captura de cómo quedó la pantalla al final del caso.
+    elif report.when == 'call' and report.passed and not getattr(item, '_evidencia_guardada', False):
+        driver = item.funcargs.get('navegador')
+
+        if driver:
+            path = _save_image(driver, item.name, 'EXITO')
+            if path:
+                report.sections.append(('Captura de éxito', path))
+
 
 @pytest.fixture
 def evidencia(navegador, request):
     def guardar(etiqueta='EXITO'):
+        request.node._evidencia_guardada = True
         return _save_image(navegador, request.node.name, etiqueta)
 
     return guardar
